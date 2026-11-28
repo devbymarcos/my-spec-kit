@@ -19,4 +19,4 @@ Crie o plano de **tarefas** da spec indicada: $ARGUMENTS
    - `(Recomendado) Aprovar tarefas e iniciar implementação (/spec-implement)`
    - `Apenas aprovar (sem avançar)`
    - `Solicitar ajustes nas tarefas`
-   Se a pessoa escolher aprovar e iniciar: atualize o Status para `aprovado` em `tasks.md` e execute `/spec-implement` na primeira tarefa imediatamente. Se escolher apenas aprovar: atualize o Status para `aprovado`. Se pedir ajustes: aplique-os e repita a pergunta.
+   Se a pessoa escolher aprovar e iniciar: atualize o Status para `aprovado` em `tasks.md` e execute `/spec-implement` imediatamente, implementando todas as tarefas em sequência, sem pedir aprovação entre elas. Se escolher apenas aprovar: atualize o Status para `aprovado`. Se pedir ajustes: aplique-os e repita a pergunta.

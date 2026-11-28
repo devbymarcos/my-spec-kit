@@ -11,7 +11,7 @@ Cada feature passa por quatro fases, sempre nesta ordem. Uma fase só começa de
 | 1. Requisitos | `requirements.md` | **O quê** e **por quê**? | `/spec-new <nome-da-feature> [descrição]` ou `/spec-new #<nº-da-issue>` |
 | 2. Design | `design.md` | **Como** vamos construir? | `/spec-design <nome-da-feature>` |
 | 3. Tarefas | `tasks.md` | **Em que passos**? | `/spec-tasks <nome-da-feature>` |
-| 4. Implementação | código | Executar uma tarefa por vez | `/spec-implement <nome-da-feature> [nº-da-tarefa]` |
+| 4. Implementação | código | Executar todas as tarefas aprovadas, em sequência | `/spec-implement <nome-da-feature> [nº-da-tarefa]` |
 
 Para aprovar uma fase, mude o **Status** do arquivo para `aprovado` (ou peça ao agente).
 
