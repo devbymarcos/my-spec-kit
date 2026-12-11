@@ -16,6 +16,17 @@ export interface AgentAdapter {
   skillTarget(name: string, file: string): string;
   /** Converte o `SKILL.md` do core para o formato do agente. */
   renderSkill(name: string, content: string): string;
+  /**
+   * Arquivos que o agente precisa em cada skill além dos do core (ex.: configuração da skill).
+   * Instalados como arquivos gerenciados, no caminho dado por `skillTarget(name, file)`.
+   */
+  extraSkillFiles?(name: string): SkillFile[];
   /** Converte o bloco de instruções para o formato do agente. */
   renderInstructions(content: string): string;
+}
+
+export interface SkillFile {
+  /** Caminho relativo à pasta da skill, com `/`. */
+  file: string;
+  content: string;
 }

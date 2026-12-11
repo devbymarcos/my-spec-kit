@@ -35,6 +35,16 @@ export async function buildCatalog(
           content: file === 'SKILL.md' ? adapter.renderSkill(skill, content) : content,
         });
       }
+
+      // Gerados pelo adapter, sem arquivo no core: a origem registrada é o SKILL.md da skill.
+      for (const extra of adapter.extraSkillFiles?.(skill) ?? []) {
+        add({
+          target: adapter.skillTarget(skill, extra.file),
+          source: `skills/${skill}/SKILL.md`,
+          kind: 'managed',
+          content: extra.content,
+        });
+      }
     }
 
     add({

@@ -2,7 +2,7 @@
 
 - **Data:** 2026-10-23
 - **Referência:** [arquitetura](architecture.md)
-- **Escopo:** v1 com Claude Code; adapter do Gemini CLI acrescentado em 2026-11-01 (arquitetura, D16).
+- **Escopo:** v1 com Claude Code; adapter do Gemini CLI acrescentado em 2026-11-01 (arquitetura, D16); Antigravity (D19) e Codex (D23) depois.
 
 Cada etapa termina com uma **parada para revisão**: nenhuma etapa começa antes da aprovação da anterior. As etapas são pequenas o bastante para virar um PR cada.
 
@@ -87,7 +87,7 @@ O conteúdo vem antes do código porque é ele que carrega a metodologia.
 - Rodar `init` duas vezes: a segunda execução não altera nada.
 - **Arquivos não gerenciados intactos:** snapshot (caminho + hash) de todo o diretório antes e depois; só os caminhos do plano mudam.
 - `--dry-run` não escreve nada.
-- Agente sem adapter (ex.: `--agent codex`): erro "ainda não suportado nesta versão". `--agent all` instala o Claude.
+- Agente sem adapter (ex.: `--agent outro`): erro "ainda não suportado nesta versão". `--agent all` instala o Claude.
 - Sem `--yes` e sem terminal interativo: aborta pedindo `--yes`, sem travar.
 
 ---

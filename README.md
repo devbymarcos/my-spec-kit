@@ -7,7 +7,7 @@ Kit de **Spec-Driven Development** para agentes de IA. Instala num projeto exist
 - skills para o agente conduzir cada fase (`/spec-steering`, `/spec-new`, `/spec-design`, `/spec-tasks`, `/spec-implement`), fazer commit e push nas regras do projeto (`/git`) e, em projetos front e fullstack, definir padrões visuais quando quiser (`/spec-style`);
 - esqueletos de steering (produto, stack, estrutura e comandos de verificação) para o projeto preencher.
 
-> **Estado:** v0.1.0, em desenvolvimento. `init`, `update` e `version` funcionam; `doctor` ainda não. Agentes suportados: **Claude Code**, **Gemini CLI** e **Antigravity**.
+> **Estado:** v0.1.0, em desenvolvimento. `init`, `update` e `version` funcionam; `doctor` ainda não. Agentes suportados: **Claude Code**, **Gemini CLI**, **Antigravity** e **Codex**.
 
 ## Instalar num projeto
 
@@ -21,9 +21,14 @@ Por padrão o kit é instalado para o Claude Code. Para outro agente, use `--age
 
 ```bash
 npx github:devbymarcos/my-spec-kit init --type api --agent antigravity       # só Antigravity (AGENTS.md + .agents/skills/)
+npx github:devbymarcos/my-spec-kit init --type api --agent codex             # só Codex (AGENTS.md + .agents/skills/)
 npx github:devbymarcos/my-spec-kit init --type api --agent gemini            # só Gemini CLI
 npx github:devbymarcos/my-spec-kit init --type api --agent claude,antigravity # múltiplos agentes (ou --agent all)
 ```
+
+Antigravity e Codex usam os mesmos arquivos (`AGENTS.md` e `.agents/skills/`), com conteúdo diferente, então só um dos dois pode estar no projeto. Pedir os dois é um erro; `--agent all` instala o que já estiver no projeto ou, num projeto sem nenhum deles, o Antigravity. Para trocar um pelo outro, use `--replace-agents` (ex.: `init --agent claude,codex --replace-agents`).
+
+No Codex, as skills são chamadas com `$`: `$spec-new <feature> <descrição>`. O texto depois do nome da skill é a entrada dela.
 
 ### Mudar de agente num projeto em andamento
 
@@ -41,14 +46,14 @@ Rodar o `init` com outro `--agent` acrescenta esse agente sem remover os que já
 
 O `init` mostra o plano antes de aplicar e pede confirmação. Ele:
 
-- cria as skills em `.claude/skills/` (no Antigravity em `.agents/skills/`; no Gemini CLI, como comandos em `.gemini/commands/`), os templates em `specs/_templates/` e o steering em `docs/steering/`;
-- acrescenta um bloco marcado ao fim do `CLAUDE.md` (no Antigravity do `AGENTS.md`; no Gemini CLI do `GEMINI.md`), sem mexer no resto do arquivo;
+- cria as skills em `.claude/skills/` (no Antigravity e no Codex, em `.agents/skills/`, e no Codex cada skill ganha um `agents/openai.yaml` que a deixa só com invocação explícita; no Gemini CLI, como comandos em `.gemini/commands/`), os templates em `specs/_templates/` e o steering em `docs/steering/`;
+- acrescenta um bloco marcado ao fim do `CLAUDE.md` (no Antigravity e no Codex, do `AGENTS.md`; no Gemini CLI, do `GEMINI.md`), sem mexer no resto do arquivo;
 - **nunca sobrescreve** um arquivo que já existe e é diferente: ele aparece como conflito. Para sobrescrever, use `--force`, que guarda uma cópia em `.my-spec-kit/backup/`;
 - registra o que instalou em `.my-spec-kit/manifest.json`.
 
 Opções: `--dry-run` mostra o plano sem alterar nada; `--yes` aplica sem perguntar.
 
-Depois, no agente (os comandos são os mesmos no Claude Code, Antigravity e Gemini CLI):
+Depois, no agente (os comandos são os mesmos no Claude Code, Antigravity e Gemini CLI; no Codex, troque a `/` por `$`: `$spec-steering`, `$spec-new` etc.):
 
 1. `/spec-steering [contexto]`: preenche o steering a partir do contexto que você passar (texto livre ou caminhos de arquivos), do código, se o projeto existir, e de perguntas sobre o que faltar. Use `/spec-steering tech` (ou `product`, `structure`) para trabalhar num arquivo só.
 2. `/spec-new` → `/spec-design` → `/spec-tasks` → `/spec-implement`, aprovando cada fase. A spec pode começar de duas formas:

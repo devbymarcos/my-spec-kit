@@ -14,5 +14,6 @@ export function parseSkill(name: string, content: string): { fields: Map<string,
 /** Troca um trecho que precisa existir; falha se o core mudou e o trecho sumiu. */
 export function replaceOnce(content: string, search: string, replacement: string): string {
   if (!content.includes(search)) throw new Error(`Trecho esperado no core não encontrado: ${search}`);
-  return content.replace(search, replacement);
+  // Função como substituto: `$` no texto novo (ex.: `$spec-new`) não vira padrão de substituição.
+  return content.replace(search, () => replacement);
 }

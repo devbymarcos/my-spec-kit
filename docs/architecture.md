@@ -2,7 +2,7 @@
 
 - **Status:** aprovada
 - **Data:** 2026-10-23
-- **Escopo da v1:** **Claude Code**, **Gemini CLI** (D16) e **Antigravity** (D19). O **Codex** é o próximo agente previsto (ver 8). Outros agentes entram pelo mesmo ponto de extensão, os adapters.
+- **Escopo da v1:** **Claude Code**, **Gemini CLI** (D16), **Antigravity** (D19) e **Codex** (D23). Outros agentes entram pelo mesmo ponto de extensão, os adapters.
 
 ## 1. Objetivo e princípios
 
@@ -104,6 +104,8 @@ my-spec-kit/
 │       ├── types.ts                   # interface AgentAdapter
 │       ├── claude.ts
 │       ├── gemini.ts                  # skills → comandos TOML, bloco → GEMINI.md
+│       ├── antigravity.ts             # skills → .agents/skills/, bloco → AGENTS.md
+│       ├── codex.ts                   # skills → .agents/skills/ + agents/openai.yaml, bloco → AGENTS.md
 │       ├── text.ts                    # frontmatter e trocas de texto usadas pelos adapters
 │       └── registry.ts                # lista de adapters disponíveis
 ├── tests/
@@ -145,6 +147,10 @@ my-spec-kit/
 As pastas de feature (`specs/NNN-*/`) **nunca** são tocadas pela CLI.
 
 **Gemini CLI** (`--agent gemini`): no lugar de `.claude/skills/` e `CLAUDE.md`, instala `.gemini/commands/<skill>.toml` (um comando por skill, gerenciado) e o bloco no `GEMINI.md`. `specs/`, `docs/steering/` e o manifesto são os mesmos; com os dois agentes, eles são instalados uma vez só.
+
+**Antigravity** (`--agent antigravity`): skills em `.agents/skills/<skill>/SKILL.md` e bloco no `AGENTS.md`.
+
+**Codex** (`--agent codex`): skills em `.agents/skills/<skill>/SKILL.md`, cada uma com `.agents/skills/<skill>/agents/openai.yaml` (gerenciado, desliga a invocação implícita), e bloco no `AGENTS.md`. As skills são chamadas com `$<skill>` (ex.: `$spec-new`). Como usa os mesmos caminhos do Antigravity com outro conteúdo, os dois não podem estar no mesmo projeto (D23).
 
 **Mudar de agente no meio do projeto** (ex.: de Claude para Gemini CLI): `init --agent gemini` soma o agente novo e não remove nada do anterior. Steering, specs e `CLAUDE.md` ficam como estão. Remover um agente do projeto ainda não é suportado.
 
@@ -271,10 +277,10 @@ Inserido no `CLAUDE.md`: importa o steering (`@docs/steering/*.md`), descreve o 
 ```ts
 export interface AgentAdapter {
   /** Identificador usado em --agent. */
-  readonly id: string;                      // 'claude' | 'gemini'
+  readonly id: string;                      // 'claude' | 'gemini' | 'antigravity' | 'codex'
   readonly displayName: string;
   /** Arquivo de instruções que recebe o bloco SDD. */
-  readonly instructionsFile: string;        // 'CLAUDE.md' | 'GEMINI.md'
+  readonly instructionsFile: string;        // 'CLAUDE.md' | 'GEMINI.md' | 'AGENTS.md'
   /** Bloco do core inserido no arquivo de instruções. */
   readonly instructionsSource: string;      // 'instructions/sdd.md'
   /** Skills que o agente instala; sem a lista, todas. */
@@ -287,6 +293,8 @@ export interface AgentAdapter {
   skillTarget(name: string, file: string): string;
   /** Converte o SKILL.md do core para o formato do agente. */
   renderSkill(name: string, content: string): string;
+  /** Arquivos extras por skill, gerados pelo adapter e instalados como gerenciados. */
+  extraSkillFiles?(name: string): { file: string; content: string }[];
   /** Converte o bloco de instruções para o formato do agente. */
   renderInstructions(content: string): string;
 }
@@ -296,16 +304,15 @@ export interface AgentAdapter {
 - **Antigravity:** skills em `.agents/skills/<nome>/`, `instructionsFile = AGENTS.md`; `renderSkill` ajusta o frontmatter YAML com `name` e `description` incluindo o hint de uso; `renderInstructions` converte os includes `@caminho.md` para `@[label](caminho.md)` e aponta as perguntas interativas para `ask_question`. Fluxo completo de specs (`specs = true`).
 - **Gemini CLI:** cada skill vira um comando de projeto, `.gemini/commands/<nome>.toml`, com `description` (a do frontmatter + `Uso: /<nome> <argument-hint>`) e `prompt` (o corpo, com `$ARGUMENTS` → `{{args}}`). O bloco vai para `GEMINI.md`, que aceita os mesmos imports `@docs/steering/*.md`; a regra de perguntas passa a citar `ask_user`. As skills do Gemini (`.gemini/skills/`) não são usadas porque só o modelo as ativa, e o fluxo exige invocação explícita (D16).
 - Quais agentes instalar: `--agent` (um, lista separada por vírgula ou `all`); sem ele, os já registrados no manifesto e, num projeto novo, `claude`. Por padrão, o `init` soma os agentes já instalados; com `--replace-agents`, substitui pelos solicitados, permitindo migrar de agente (ex.: de Claude para Antigravity) e limpando as skills gerenciadas do agente anterior.
-- **Futuros (anotados para não fechar portas):**
-  - Codex: skills em `.agents/skills/`, instruções em `AGENTS.md`, sem imports `@` (o bloco precisaria citar os caminhos em vez de importá-los); invocação só explícita via `agents/openai.yaml` com `allow_implicit_invocation: false`.
-  - Dois agentes podem compartilhar a mesma pasta de skills. Nesse caso, o engine trata o mesmo caminho de destino como um único arquivo no manifesto.
+- **Codex:** skills em `.agents/skills/<nome>/`, `instructionsFile = AGENTS.md`, fluxo completo de specs (D23). `renderSkill` deixa no frontmatter só `name` e `description` (com `Uso: $<nome> <argument-hint>`), troca `$ARGUMENTS` por "o texto que acompanha `$<nome>` na mensagem da pessoa" (o Codex não substitui argumentos; o modelo só vê a mensagem) e as menções a comandos `/spec-*` e `/git` por `$spec-*` e `$git`, sem tocar em caminhos. `extraSkillFiles` gera `agents/openai.yaml` com `policy.allow_implicit_invocation: false` em cada skill, para que só rodem quando chamadas. `renderInstructions` troca os imports `@docs/steering/*.md` (o `AGENTS.md` não importa arquivos) por caminhos em crase, com a instrução de lê-los no início de cada tarefa, e a regra de perguntas passa a usar a ferramenta de perguntas do Codex quando houver e, sem ela, perguntas numeradas com opções sugeridas e resposta livre.
+- **Agentes que compartilham caminhos:** Antigravity e Codex instalam em `.agents/skills/` e `AGENTS.md` com conteúdo diferente, então são exclusivos (`EXCLUSIVE_GROUPS` em `registry.ts`): pedir os dois, ou um deles com o outro instalado sem `--replace-agents`, é erro do usuário. `--agent all` inclui um só do grupo: o já instalado ou, se nenhum, o Antigravity.
 - Adicionar um agente significa criar um arquivo em `adapters/` e registrá-lo em `registry.ts`. Nem `core/` nem o engine mudam.
 
 ## 9. CLI
 
 | Comando | Comportamento |
 | --- | --- |
-| `my-spec-kit init [--type api\|front\|fullstack] [--agent claude\|gemini\|antigravity\|all] [--replace-agents] [--dry-run] [--yes] [--force]` | Sem `--type`: pergunta; em modo não interativo, `--type` é obrigatório. Se já houver manifesto, usa o tipo registrado e recusa trocar de tipo. Monta o plano (criar / sem mudança / conflito / já existe / remover órfãos), mostra, pede confirmação (`--yes` pula; sem terminal, exige `--yes`) e aplica; grava o manifesto. `--agent` aceita um agente, uma lista separada por vírgula ou `all` (todos os adapters); sem ele, os agentes do manifesto ou, num projeto novo, `claude`. Por padrão, soma os agentes aos já instalados; `--replace-agents` substitui os instalados pelos novos (para migrar de agente). Rodar de novo é seguro (idempotente). |
+| `my-spec-kit init [--type api\|front\|fullstack] [--agent claude\|gemini\|antigravity\|codex\|all] [--replace-agents] [--dry-run] [--yes] [--force]` | Sem `--type`: pergunta; em modo não interativo, `--type` é obrigatório. Se já houver manifesto, usa o tipo registrado e recusa trocar de tipo. Monta o plano (criar / sem mudança / conflito / já existe / remover órfãos), mostra, pede confirmação (`--yes` pula; sem terminal, exige `--yes`) e aplica; grava o manifesto. `--agent` aceita um agente, uma lista separada por vírgula ou `all` (todos os adapters, com só um entre Antigravity e Codex: o instalado ou, se nenhum, o Antigravity); Antigravity e Codex juntos são recusados (D23); sem ele, os agentes do manifesto ou, num projeto novo, `claude`. Por padrão, soma os agentes aos já instalados; `--replace-agents` substitui os instalados pelos novos (para migrar de agente). Rodar de novo é seguro (idempotente). |
 | `my-spec-kit update [--dry-run] [--yes] [--force]` | Exige manifesto e usa o `projectType` registrado nele. Atualiza os arquivos gerenciados que não foram editados; lista os editados como conflito; acrescenta arquivos novos do kit; remove do projeto os arquivos que o kit deixou de ter, **só** se não foram editados. Sementes nunca são alteradas. |
 | `my-spec-kit doctor` | Só lê. Verifica: manifesto válido; versão instalada × versão da CLI; arquivos gerenciados ausentes ou editados; bloco presente no `CLAUDE.md`; placeholders `<completar>` no steering; Status inválidos e numeração duplicada em `specs/`. Código de saída ≠ 0 quando há erro. |
 | `my-spec-kit version` | Mostra a versão da CLI e, se houver manifesto, a versão instalada no projeto. |
@@ -358,3 +365,4 @@ Códigos de saída: `0` sucesso; `1` erro ou cancelamento (nada foi alterado); `
 | D20 | Por padrão, nunca commit na branch principal (só se o arquivo de instruções permitir), e `/git` não roda testes, build nem lint: a verificação fica na tarefa final do `tasks.md`. Regra no bloco de instruções e na skill | Regra de branch só quando o projeto define / rodar os comandos de verificação a cada commit | Commit na principal pula a revisão do PR. Durante a feature, o commit serve para salvar o trabalho; rodar a verificação a cada um gasta tempo e tokens sem ganho, já que a verificação final roda antes do PR. Hooks do repositório continuam valendo. |
 | D21 | Terceiro tipo de projeto, `fullstack`, para monolitos com telas e API: templates próprios que juntam as seções de `api` e de `front`, com `/spec-style` instalada. Seções e NFRs que não se aplicam a uma feature recebem "Não se aplica" | Escolher `api` ou `front` e acrescentar seções à mão / instalar os dois pares de templates | Com um dos dois tipos, o design de uma feature que toca servidor e tela perde as seções da outra parte, e a cobertura delas deixa de ser guiada. Um par de templates por tipo mantém a regra de D11 (a seção certa no template guia o modelo) e não muda skills, `tasks.md` nem steering. |
 | D22 | Aprovado o `tasks.md`, `/spec-implement` executa todas as tarefas pendentes em sequência, rodando a verificação e marcando `[x]` a cada uma, e só para por divergência na spec, falha de verificação fora do alcance da tarefa ou dúvida de regra de negócio; com um número, executa só aquela tarefa. Regra na skill e no bloco de instruções | Uma tarefa por chamada, com aprovação interativa entre tarefas | O portão humano é a aprovação do plano (`tasks.md`). Pedir aprovação a cada tarefa interrompia a implementação sem ganho, e o modelo parava depois da primeira. O resultado continua revisado na verificação final e no PR. |
+| D23 | Adapter do Codex: skills em `.agents/skills/<nome>/SKILL.md` só com `name` e `description`, chamadas com `$<nome>`; `$ARGUMENTS` vira "o texto que acompanha `$<nome>` na mensagem da pessoa" e `/spec-*`/`/git` viram `$spec-*`/`$git`; `agents/openai.yaml` por skill com `allow_implicit_invocation: false`, gerado pelo novo método opcional `extraSkillFiles` e registrado como gerenciado (origem: o `SKILL.md`); bloco no `AGENTS.md` citando os arquivos de steering em vez de importá-los, com perguntas pela ferramenta do Codex quando houver e, sem ela, numeradas com opções sugeridas. Antigravity e Codex são exclusivos no mesmo projeto: pedir os dois é erro, a troca é com `--replace-agents`, e `--agent all` inclui o já instalado ou, se nenhum, o Antigravity | Instalar o Codex em outra pasta / deixar a invocação implícita ligada / `all` instalando os dois e um sobrescrevendo o outro / `all` preferindo o Codex | O Codex lê skills só de `.agents/skills/` e instruções só do `AGENTS.md`, os mesmos caminhos do Antigravity, com formato de comando (`$` × `/`) e regras de pergunta diferentes; dois agentes no mesmo arquivo fariam um sobrescrever o outro a cada `init`. Sem `openai.yaml`, o modelo poderia avançar de fase sozinho, quebrando o portão humano (D1). Em `all`, manter o já instalado evita trocar de agente sem pedido, e o Antigravity como padrão preserva o comportamento que `all` tinha antes do Codex. |
