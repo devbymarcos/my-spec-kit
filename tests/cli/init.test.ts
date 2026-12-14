@@ -329,7 +329,7 @@ describe('init', () => {
     expect(await read('.agents/skills/spec-new/agents/openai.yaml')).toContain('allow_implicit_invocation: false');
     expect(await read('.agents/skills/spec-new/SKILL.md')).not.toContain('$ARGUMENTS');
     const block = await read('AGENTS.md');
-    expect(block).toContain('`docs/steering/tech.md`');
+    expect(block).toContain('(docs/steering/tech.md)');
     expect(block).toContain('`$spec-new`');
     expect(block).not.toContain('AskUserQuestion');
 
@@ -346,36 +346,42 @@ describe('init', () => {
     expect(output).toContain('Nada a fazer');
   });
 
-  it('refuses to install codex together with antigravity', async () => {
-    expect(await init(['--type', 'api', '--agent', 'codex,antigravity', '--yes'])).toBe(1);
-    expect(output).toContain('não podem ser instalados juntos');
-    expect(await snapshot()).toEqual({});
-
-    await init(['--type', 'api', '--agent', 'antigravity', '--yes']);
+  it('keeps claude, antigravity and codex working in the same project', async () => {
+    await init(['--type', 'api', '--agent', 'claude,antigravity', '--yes']);
     const before = await snapshot();
+
     output = '';
-    expect(await init(['--agent', 'codex', '--yes'])).toBe(1);
-    expect(output).toContain('--agent codex --replace-agents');
-    expect(await snapshot()).toEqual(before);
+    expect(await init(['--agent', 'codex', '--yes'])).toBe(0);
+    expect((await manifest()).agents).toEqual(['claude', 'antigravity', 'codex']);
+
+    // Somar o Codex só cria os openai.yaml; nada do que já estava instalado muda.
+    const after = await snapshot();
+    for (const [path, hash] of Object.entries(before)) {
+      if (path !== '.my-spec-kit/manifest.json') expect(after[path]).toBe(hash);
+    }
+    const added = Object.keys(after).filter((p) => !(p in before));
+    expect(added.length).toBeGreaterThan(0);
+    expect(added.every((p) => p.endsWith('/agents/openai.yaml'))).toBe(true);
+
+    output = '';
+    expect(await init(['--yes'])).toBe(0);
+    expect(output).toContain('Nada a fazer');
   });
 
-  it('replaces antigravity with codex and back, removing openai.yaml', async () => {
-    await init(['--type', 'api', '--agent', 'antigravity', '--yes']);
-
-    expect(await init(['--agent', 'codex', '--replace-agents', '--yes'])).toBe(0);
-    expect(await read('.agents/skills/spec-new/SKILL.md')).toContain('Uso: $spec-new');
-    expect(await read('AGENTS.md')).not.toContain('ask_question');
-    expect((await manifest()).agents).toEqual(['codex']);
+  it('removes openai.yaml but keeps the shared files when codex leaves the project', async () => {
+    await init(['--type', 'api', '--agent', 'antigravity,codex', '--yes']);
 
     expect(await init(['--agent', 'antigravity', '--replace-agents', '--yes'])).toBe(0);
+
     const files = Object.keys(await snapshot());
     expect(files).not.toContain('.agents/skills/spec-new/agents/openai.yaml');
-    expect(await read('.agents/skills/spec-new/SKILL.md')).toContain('Uso: /spec-new');
+    expect(files).toContain('.agents/skills/spec-new/SKILL.md');
+    expect(files).toContain('AGENTS.md');
     expect((await manifest()).agents).toEqual(['antigravity']);
   });
 
-  it('installs all compatible agents with --agent all', async () => {
+  it('installs every agent with --agent all', async () => {
     expect(await init(['--type', 'api', '--agent', 'all', '--yes'])).toBe(0);
-    expect((await manifest()).agents).toEqual(['claude', 'gemini', 'antigravity']);
+    expect((await manifest()).agents).toEqual(['claude', 'gemini', 'antigravity', 'codex']);
   });
 });

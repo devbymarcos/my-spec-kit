@@ -16,7 +16,14 @@ export async function buildCatalog(
   adapters: readonly AgentAdapter[],
 ): Promise<CatalogEntry[]> {
   const entries = new Map<string, CatalogEntry>();
-  const add = (entry: CatalogEntry) => entries.set(entry.target, entry);
+  const add = (entry: CatalogEntry) => {
+    // Agentes podem compartilhar arquivos (ex.: `AGENTS.md`), desde que gerem o mesmo conteúdo.
+    const existing = entries.get(entry.target);
+    if (existing && existing.content !== entry.content) {
+      throw new Error(`Dois agentes geram conteúdos diferentes para ${entry.target}.`);
+    }
+    entries.set(entry.target, entry);
+  };
   const read = async (source: string) => normalizeEol(await readFile(join(coreDir, source), 'utf8'));
 
   for (const adapter of adapters) {

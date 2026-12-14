@@ -23,10 +23,10 @@ Por padrão o kit é instalado para o Claude Code. Para outro agente, use `--age
 npx github:devbymarcos/my-spec-kit init --type api --agent antigravity       # só Antigravity (AGENTS.md + .agents/skills/)
 npx github:devbymarcos/my-spec-kit init --type api --agent codex             # só Codex (AGENTS.md + .agents/skills/)
 npx github:devbymarcos/my-spec-kit init --type api --agent gemini            # só Gemini CLI
-npx github:devbymarcos/my-spec-kit init --type api --agent claude,antigravity # múltiplos agentes (ou --agent all)
+npx github:devbymarcos/my-spec-kit init --type api --agent claude,antigravity,codex # vários agentes no mesmo projeto (ou --agent all)
 ```
 
-Antigravity e Codex usam os mesmos arquivos (`AGENTS.md` e `.agents/skills/`), com conteúdo diferente, então só um dos dois pode estar no projeto. Pedir os dois é um erro; `--agent all` instala o que já estiver no projeto ou, num projeto sem nenhum deles, o Antigravity. Para trocar um pelo outro, use `--replace-agents` (ex.: `init --agent claude,codex --replace-agents`).
+Os agentes podem conviver no mesmo projeto: specs, templates e steering são os mesmos para todos. Antigravity e Codex também compartilham o `AGENTS.md` e as skills de `.agents/skills/`, com um conteúdo único que serve aos dois.
 
 No Codex, as skills são chamadas com `$`: `$spec-new <feature> <descrição>`. O texto depois do nome da skill é a entrada dela.
 
