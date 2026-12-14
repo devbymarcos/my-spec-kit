@@ -7,7 +7,10 @@ disable-model-invocation: true
 
 Crie o plano de **tarefas** da spec indicada: $ARGUMENTS
 
-1. Localize a pasta em `specs/`. Leia `requirements.md` e `design.md` — se algum não estiver com Status `aprovado`, pare e peça aprovação.
+1. Localize a pasta em `specs/` e confira também `specs/_concluidas/` (specs arquivadas, se a pasta existir).
+   - Se a spec só existir em `specs/_concluidas/`, pare: avise que ela está concluída e não a altere, não a mova nem crie outra no lugar. Para mudar o que ela entregou, o caminho é uma spec nova com `/spec-new`; ela só é reaberta se a pessoa pedir para mover a pasta de volta para `specs/`.
+   - Se a entrada corresponder a mais de uma pasta, pergunte qual é (pergunta interativa).
+   - Leia `requirements.md` e `design.md` — se algum não estiver com Status `aprovado`, pare e peça aprovação.
 2. Escreva `tasks.md` a partir de `specs/_templates/tasks.md`:
    - tarefas pequenas, ordenadas por dependência, cada uma deixando o projeto compilando;
    - fundações primeiro (na ordem de `docs/steering/structure.md` › Ordem das fundações), depois um bloco por requisito, com os testes dele;

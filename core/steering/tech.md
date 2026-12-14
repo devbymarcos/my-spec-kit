@@ -16,11 +16,23 @@
 
 ## Comandos de verificação
 
-Comandos que precisam passar antes de uma tarefa ser considerada concluída.
+### Por tarefa
+
+Precisam passar para uma tarefa do `tasks.md` ser marcada `[x]`. Rodam só a área que a tarefa tocou.
 
 ```bash
 <completar: ex. comando de build>
-<completar: ex. comando de testes>
+<completar: ex. comando de testes da área alterada>
+```
+
+### Verificação final
+
+Rodam todos na última tarefa do `tasks.md`, antes do PR.
+
+```bash
+<completar: ex. comando de build>
+<completar: ex. comando da suíte completa de testes>
+<completar: ex. comando de lint>
 ```
 
 ## Verificação manual

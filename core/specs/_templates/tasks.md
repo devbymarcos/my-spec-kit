@@ -18,7 +18,7 @@ Cada tarefa deve ser pequena o bastante para um único commit, deixar o projeto 
   - _Preserva: P1, P2_
 - [ ] 4. Verificação final
   - Itens de entrega exigidos pelo projeto em `docs/steering/tech.md` (ou "não se aplica")
-  - Rodar os comandos de verificação de `docs/steering/tech.md`
+  - Rodar todos os comandos de `docs/steering/tech.md` › Comandos de verificação (os da verificação final, se a seção os separar)
   - Conferir que cada critério de aceite e cada regra preservada tem teste
   - Atualizar o Status da spec para `implementado`
 

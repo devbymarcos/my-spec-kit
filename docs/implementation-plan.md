@@ -117,7 +117,7 @@ O conteúdo vem antes do código porque é ele que carrega a metodologia.
 - `version` mostrando a CLI e a versão instalada.
 
 **Aceite e testes**
-- Um cenário de teste para cada verificação (manifesto ausente, arquivo gerenciado ausente, editado, bloco ausente, `<completar>` no steering, Status inválido, número de spec duplicado).
+- Um cenário de teste para cada verificação (manifesto ausente, arquivo gerenciado ausente, editado, bloco ausente, `<completar>` no steering, Status inválido, número de spec duplicado, contando `specs/_concluidas/`).
 - `doctor` nunca escreve em disco (verificado por snapshot).
 - Código de saída `1` se houver erro, `0` se houver só avisos.
 

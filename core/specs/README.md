@@ -27,16 +27,27 @@ specs/
 │   ├── requirements.md
 │   ├── design.md
 │   └── tasks.md
-└── 001-nome-da-feature/     # uma pasta por feature, numerada
+├── _concluidas/             # specs arquivadas (opcional, só consulta)
+│   └── 001-nome-da-feature/
+└── 002-nome-da-feature/     # uma pasta por feature, numerada
     ├── requirements.md
     ├── design.md
     └── tasks.md
 ```
 
-- Pastas numeradas (`001-`, `002-`…) em kebab-case. Uma spec criada a partir de uma issue usa o número da issue (`#42` → `042-`); as demais usam o maior número existente mais um. Se o projeto trabalha com issues, comece toda spec por uma issue, para os números não colidirem.
+- Pastas numeradas (`001-`, `002-`…) em kebab-case. Uma spec criada a partir de uma issue usa o número da issue (`#42` → `042-`); as demais usam o maior número existente mais um, contando também as arquivadas em `_concluidas/`. Se o projeto trabalha com issues, comece toda spec por uma issue, para os números não colidirem.
 - O campo **Status** no topo de cada arquivo indica a fase: `rascunho` → `aprovado` → `implementado`.
 - O contexto global (produto, stack, estrutura e comandos de verificação) fica em [docs/steering/](../docs/steering/) e vale para todas as specs.
 - As specs são versionadas: a pasta vai no commit e no PR junto com o código.
+
+## Specs concluídas
+
+Para manter em `specs/` só o que está em andamento, uma spec pode ser arquivada em `specs/_concluidas/NNN-nome-da-feature/`. É opcional e feito pela pessoa, ou pelo agente a pedido dela:
+
+- Arquive só specs com os três arquivos em `implementado` e o PR já integrado.
+- Mova a pasta inteira, sem mudar o número nem o nome (ex.: `git mv specs/001-nome-da-feature specs/_concluidas/001-nome-da-feature`; crie `_concluidas/` antes, se não existir). Ajuste os links relativos, dentro dela e para ela, que a mudança quebrar.
+- O número continua ocupado: `/spec-new` não o reutiliza.
+- A spec arquivada é só consulta: `/spec-design`, `/spec-tasks` e `/spec-implement` param se ela for indicada. Para mudar o que ela entregou, crie uma spec nova. Para reabri-la, mova a pasta de volta para `specs/`.
 
 ## Regras
 
@@ -45,3 +56,4 @@ specs/
 3. Toda tarefa em `tasks.md` referencia os requisitos que atende (ex.: `_Requisitos: 1.2, 2.1_`).
 4. Regra de negócio existente só muda se um critério de aceite aprovado disser isso explicitamente. As regras atuais das áreas tocadas ficam em **Comportamento existente preservado** e ganham teste de regressão.
 5. Mudou o entendimento durante a implementação? Atualize a spec primeiro, depois o código.
+6. Teste que falha se corrige no código, nunca no teste. Um teste que protege regra de negócio só muda com um critério de aceite aprovado que mude a regra, ou com autorização expressa da pessoa.

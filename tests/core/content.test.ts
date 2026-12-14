@@ -91,6 +91,17 @@ describe('core content', () => {
     });
   });
 
+  it.each(['skills/spec-new/SKILL.md', 'skills/spec-design/SKILL.md', 'skills/spec-tasks/SKILL.md', 'skills/spec-implement/SKILL.md', 'instructions/sdd.md', 'specs/README.md'])(
+    '%s accounts for archived specs',
+    (file) => {
+      expect(readFileSync(join(coreDir, file), 'utf8')).toContain('specs/_concluidas/');
+    },
+  );
+
+  it.each(['skills/spec-implement/SKILL.md', 'instructions/sdd.md', 'specs/README.md'])('%s forbids changing a failing test', (file) => {
+    expect(readFileSync(join(coreDir, file), 'utf8')).toMatch(/nunca (n)?o teste/);
+  });
+
   it.each(skills)('skill %s has valid frontmatter', (skill) => {
     const fm = parseFrontmatter(readFileSync(join(skillsDir, skill, 'SKILL.md'), 'utf8'));
 

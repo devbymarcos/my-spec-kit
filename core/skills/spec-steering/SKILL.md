@@ -42,7 +42,7 @@ Entrada: $ARGUMENTS
    | Tipo de projeto | — | Não pergunte: use o do manifesto. |
    | Stack | Essencial | Linguagem, framework, banco de dados e bibliotecas principais, com versões? |
    | Padrões de código | Essencial | Proponha padrões usuais da stack escolhida (nomes, tratamento de erros, validação, testes) e peça confirmação. |
-   | Comandos de verificação | Essencial | Quais comandos de build, testes e lint precisam passar antes de uma tarefa ser concluída? Proponha os padrões da stack. |
+   | Comandos de verificação | Essencial | Quais comandos de build, testes e lint precisam passar ao fim de cada tarefa (só a área alterada) e na verificação final (todos)? Proponha os padrões da stack. Se a suíte for rápida, os dois podem ser iguais. |
    | Verificação manual | Pode esperar | Como uma pessoa confere a entrega fora dos testes automatizados? |
    | Entregas obrigatórias | Pode esperar | Alguma mudança exige uma entrega junto (script de banco, documentação da API, changelog)? |
    | Checklist de design | Essencial | Proponha itens a partir dos padrões e da estrutura definidos e peça confirmação. |
