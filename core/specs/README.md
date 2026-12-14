@@ -27,27 +27,35 @@ specs/
 │   ├── requirements.md
 │   ├── design.md
 │   └── tasks.md
-├── _concluidas/             # specs arquivadas (opcional, só consulta)
+├── _concluidas/             # specs entregues (opcional, só consulta)
 │   └── 001-nome-da-feature/
-└── 002-nome-da-feature/     # uma pasta por feature, numerada
+├── _descontinuadas/         # specs que não serão mais seguidas (opcional, só consulta)
+│   └── 002-nome-da-feature/
+└── 003-nome-da-feature/     # uma pasta por feature, numerada
     ├── requirements.md
     ├── design.md
     └── tasks.md
 ```
 
-- Pastas numeradas (`001-`, `002-`…) em kebab-case. Uma spec criada a partir de uma issue usa o número da issue (`#42` → `042-`); as demais usam o maior número existente mais um, contando também as arquivadas em `_concluidas/`. Se o projeto trabalha com issues, comece toda spec por uma issue, para os números não colidirem.
+- Pastas numeradas (`001-`, `002-`…) em kebab-case. Uma spec criada a partir de uma issue usa o número da issue (`#42` → `042-`); as demais usam o maior número existente mais um, contando também as arquivadas em `_concluidas/` e `_descontinuadas/`. Se o projeto trabalha com issues, comece toda spec por uma issue, para os números não colidirem.
 - O campo **Status** no topo de cada arquivo indica a fase: `rascunho` → `aprovado` → `implementado`.
 - O contexto global (produto, stack, estrutura e comandos de verificação) fica em [docs/steering/](../docs/steering/) e vale para todas as specs.
 - As specs são versionadas: a pasta vai no commit e no PR junto com o código.
 
-## Specs concluídas
+## Specs arquivadas
 
-Para manter em `specs/` só o que está em andamento, uma spec pode ser arquivada em `specs/_concluidas/NNN-nome-da-feature/`. É opcional e feito pela pessoa, ou pelo agente a pedido dela:
+Para manter em `specs/` só o que está em andamento, uma spec pode ser arquivada. É opcional e feito pela pessoa, ou pelo agente a pedido dela:
 
-- Arquive só specs com os três arquivos em `implementado` e o PR já integrado.
-- Mova a pasta inteira, sem mudar o número nem o nome (ex.: `git mv specs/001-nome-da-feature specs/_concluidas/001-nome-da-feature`; crie `_concluidas/` antes, se não existir). Ajuste os links relativos, dentro dela e para ela, que a mudança quebrar.
+| Pasta | Para quê | Quando |
+| --- | --- | --- |
+| `specs/_concluidas/` | Specs entregues | Os três arquivos em `implementado` e o PR já integrado |
+| `specs/_descontinuadas/` | Specs que não serão mais seguidas | Em qualquer fase, por decisão da pessoa |
+
+- Ao descontinuar, mantenha o **Status** como está (ele mostra até onde a spec chegou) e acrescente no cabeçalho do `requirements.md` a linha `- **Descontinuada:** <data> — <motivo>`. Se outra spec a substituir, cite-a no motivo.
+- Se parte da spec descontinuada já virou código, diga no motivo o que ficou. Mover a pasta não desfaz código: manter ou remover o que ficou é uma decisão à parte.
+- Mova a pasta inteira, sem mudar o número nem o nome (ex.: `git mv specs/001-nome-da-feature specs/_concluidas/001-nome-da-feature`; crie a pasta de destino antes, se não existir). Ajuste os links relativos, dentro dela e para ela, que a mudança quebrar.
 - O número continua ocupado: `/spec-new` não o reutiliza.
-- A spec arquivada é só consulta: `/spec-design`, `/spec-tasks` e `/spec-implement` param se ela for indicada. Para mudar o que ela entregou, crie uma spec nova. Para reabri-la, mova a pasta de volta para `specs/`.
+- A spec arquivada é só consulta: `/spec-design`, `/spec-tasks` e `/spec-implement` param se ela for indicada. Para mudar o que uma concluída entregou, crie uma spec nova. Para reabrir uma spec, mova a pasta de volta para `specs/` e, se era descontinuada, tire a linha **Descontinuada** e revise os requisitos antes de seguir.
 
 ## Regras
 

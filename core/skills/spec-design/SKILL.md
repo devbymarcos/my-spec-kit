@@ -7,8 +7,10 @@ disable-model-invocation: true
 
 Crie a fase de **design técnico** da spec indicada: $ARGUMENTS
 
-1. Localize a pasta em `specs/` e confira também `specs/_concluidas/` (specs arquivadas, se a pasta existir).
-   - Se a spec só existir em `specs/_concluidas/`, pare: avise que ela está concluída e não a altere, não a mova nem crie outra no lugar. Para mudar o que ela entregou, o caminho é uma spec nova com `/spec-new`; ela só é reaberta se a pessoa pedir para mover a pasta de volta para `specs/`.
+1. Localize a pasta em `specs/` e confira também `specs/_concluidas/` (entregues) e `specs/_descontinuadas/` (abandonadas), se existirem.
+   - Se a spec só existir em uma dessas duas pastas, pare: não a altere, não a mova nem crie outra no lugar. Ela só é reaberta se a pessoa pedir para mover a pasta de volta para `specs/`.
+     - Em `specs/_concluidas/`: avise que ela está concluída. Para mudar o que ela entregou, o caminho é uma spec nova com `/spec-new`.
+     - Em `specs/_descontinuadas/`: avise que ela foi descontinuada e diga o motivo registrado no `requirements.md`.
    - Se a entrada corresponder a mais de uma pasta, pergunte qual é (pergunta interativa).
    - Leia `requirements.md` — se o Status não for `aprovado` ou ainda houver perguntas em aberto, pare e peça aprovação primeiro.
 2. Leia `docs/steering/*.md`, `specs/_templates/design.md` e o código existente das áreas afetadas. Siga os padrões que já existem no código.

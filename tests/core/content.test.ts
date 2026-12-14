@@ -94,7 +94,9 @@ describe('core content', () => {
   it.each(['skills/spec-new/SKILL.md', 'skills/spec-design/SKILL.md', 'skills/spec-tasks/SKILL.md', 'skills/spec-implement/SKILL.md', 'instructions/sdd.md', 'specs/README.md'])(
     '%s accounts for archived specs',
     (file) => {
-      expect(readFileSync(join(coreDir, file), 'utf8')).toContain('specs/_concluidas/');
+      const content = readFileSync(join(coreDir, file), 'utf8');
+      expect(content).toContain('specs/_concluidas/');
+      expect(content).toContain('specs/_descontinuadas/');
     },
   );
 
